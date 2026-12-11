@@ -3,19 +3,19 @@
 Swift Package distribution of the VLCKit (libVLC) build used by the [FoxIPTV](https://foxiptv.app)
 apps by JustFox Labs.
 
-This package vends a **modified build of VLCKit `4.0.0-a24`** as a binary `VLCKit.xcframework`
+This package vends a **modified build of VLCKit `4.0.0-a28`** as a binary `VLCKit.xcframework`
 (**iOS + tvOS**, device + simulator). The modifications fix crashes that occur on rapid live-TV
 channel switching and during Picture-in-Picture teardown.
 
-**Minimum deployment target is 15.0** for both platforms (it was 13 in the `alpha.20` releases).
-Xcode 27 declines to archive anything below 15.0, so the binary requires it.
+**Minimum deployment target is 15.0** for both platforms. Xcode 27 declines to archive anything
+below 15.0, so the binary requires it.
 
 ## Usage
 
 Add the package to your `Package.swift` dependencies:
 
 ```swift
-.package(url: "https://github.com/JustFoxLabs/vlckit-spm", exact: "4.0.0-alpha.24-fox.1")
+.package(url: "https://github.com/JustFoxLabs/vlckit-spm", exact: "4.0.0-alpha.28-fox.1")
 ```
 
 Then add the `VLCKitSPM` product to the target that needs it:
@@ -44,26 +44,26 @@ VLCKit and libVLC are licensed under the **GNU Lesser General Public License, ve
 later**. The binary in this package is a **modified** build. In accordance with the LGPL, the
 complete corresponding modified source is publicly available:
 
-- **VLCKit:** https://code.videolan.org/JustFox/VLCKit/-/tree/827ebdda348548a956ec4d9c22b2169457720219
-- **libVLC:** https://code.videolan.org/JustFox/vlc/-/tree/52e28931920cc5dc3ba2d1a9774e30aa06f7a9a3
+- **VLCKit:** https://code.videolan.org/JustFox/VLCKit/-/tree/f6240707d13b80eb8b7a7b0c1fca3200c4efb381
+- **libVLC:** https://code.videolan.org/JustFox/vlc/-/tree/a0cf299aebd1b232abb420432aa614498487bd51
 
-The binary is built from those exact (immutable) commits. It corresponds to upstream libVLC commit
-`5dd4aebda` (VLCKit `4.0.0-a24`'s pinned `TESTEDHASH`) plus the patch series
-`libvlc/patches/0001-0020` applied by VLCKit's `compileAndBuildVLCKit.sh`, together with the
-`VLCMediaPlayer` teardown fixes in the VLCKit Objective-C layer. Both the iOS and tvOS slices are
-built from this same source.
+The binary is built from those exact (immutable) commits. The libVLC commit is upstream libVLC
+commit `cecd7211e` (VLCKit `4.0.0-a28`'s pinned `TESTEDHASH`) with the patch series
+`libvlc/patches/0001-0011` from the VLCKit commit applied, together with the `VLCMediaPlayer`
+teardown fixes in the VLCKit Objective-C layer. Both the iOS and tvOS slices are built from this
+same source.
 
-Of those twenty patches, `0001`-`0017` are upstream VLCKit's own series, carried unchanged. The
-three JustFox patches are:
+Of those eleven patch files, `0001`-`0009` are upstream VLCKit's own series, carried unchanged. The
+two JustFox patches are:
 
-- `0018` `access/http`: initialise the authentication structures before any error path in `Open()`
-- `0019` `video_output/apple`: fix a use-after-free in the Picture-in-Picture delegate on teardown
-- `0020` `extras/package/apple`: define `NDEBUG`
+- `0010` `video_output/apple`: fix a use-after-free in the Picture-in-Picture delegate on teardown
+- `0011` `contrib/ffmpeg`: keep FFmpeg's MLP decoder, demuxer and parser out of iOS-family builds,
+  as earlier releases did (FFmpeg's TrueHD decoder needs the MLP parser, so it stays out too)
 
-`NDEBUG` matters because libVLC's internal `assert()`s would otherwise ship active and `abort()` on
-edge-case streams. `configure.ac` does define `NDEBUG` under `--disable-debug`, but neither this
-build recipe nor upstream's own release CI passes that flag, so the define is applied directly to
-the compiler flags instead.
+The build runs in release mode (`compileAndBuildVLCKit.sh -r`), as upstream's own packaging does
+since `4.0.0-a28`: libVLC is configured with `--disable-debug`, which defines `NDEBUG`, so its
+internal `assert()`s compile out instead of `abort()`-ing on edge-case streams, and the VLCKit
+framework is built in Xcode's Release configuration.
 
 `VLCKit.framework` is a **dynamic** framework, so the library remains replaceable, satisfying the
 LGPL relink requirement.
