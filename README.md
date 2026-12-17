@@ -3,7 +3,7 @@
 Swift Package distribution of the VLCKit (libVLC) build used by the [FoxIPTV](https://foxiptv.app)
 apps by JustFox Labs.
 
-This package vends a **modified build of VLCKit `4.0.0-a28`** as a binary `VLCKit.xcframework`
+This package vends a **modified build of VLCKit `4.0.0-b1`** as a binary `VLCKit.xcframework`
 (**iOS + tvOS**, device + simulator). The modifications fix crashes that occur on rapid live-TV
 channel switching and during Picture-in-Picture teardown.
 
@@ -15,7 +15,7 @@ below 15.0, so the binary requires it.
 Add the package to your `Package.swift` dependencies:
 
 ```swift
-.package(url: "https://github.com/JustFoxLabs/vlckit-spm", exact: "4.0.0-alpha.28-fox.1")
+.package(url: "https://github.com/JustFoxLabs/vlckit-spm", exact: "4.0.0-beta.1-fox.1")
 ```
 
 Then add the `VLCKitSPM` product to the target that needs it:
@@ -44,20 +44,21 @@ VLCKit and libVLC are licensed under the **GNU Lesser General Public License, ve
 later**. The binary in this package is a **modified** build. In accordance with the LGPL, the
 complete corresponding modified source is publicly available:
 
-- **VLCKit:** https://code.videolan.org/JustFox/VLCKit/-/tree/f6240707d13b80eb8b7a7b0c1fca3200c4efb381
-- **libVLC:** https://code.videolan.org/JustFox/vlc/-/tree/a0cf299aebd1b232abb420432aa614498487bd51
+- **VLCKit:** https://code.videolan.org/JustFox/VLCKit/-/tree/1db61fe5f5f69417c78cbdcd484aab15213e7dda
+- **libVLC:** https://code.videolan.org/JustFox/vlc/-/tree/b3ea4f34047cab33cfe9cdafeff04f11e6891754
 
 The binary is built from those exact (immutable) commits. The libVLC commit is upstream libVLC
-commit `cecd7211e` (VLCKit `4.0.0-a28`'s pinned `TESTEDHASH`) with the patch series
-`libvlc/patches/0001-0011` from the VLCKit commit applied, together with the `VLCMediaPlayer`
+commit `cecd7211e` (the `TESTEDHASH` pinned by VLCKit `4.0.0-b1`, master `56354b86`; upstream has no git
+tag for b1) with the patch series `libvlc/patches/0001-0014` from the VLCKit commit applied, together with the `VLCMediaPlayer`
 teardown fixes in the VLCKit Objective-C layer. Both the iOS and tvOS slices are built from this
 same source.
 
-Of those eleven patch files, `0001`-`0009` are upstream VLCKit's own series, carried unchanged. The
-two JustFox patches are:
+Of those fourteen patch files, `0001`-`0012` are upstream VLCKit's own series, carried unchanged
+(`0012` is the display-layer flush after any failure, vlc!11022, which fixes the video staying black
+after resuming). The two JustFox patches are:
 
-- `0010` `video_output/apple`: fix a use-after-free in the Picture-in-Picture delegate on teardown
-- `0011` `contrib/ffmpeg`: keep FFmpeg's MLP decoder, demuxer and parser out of iOS-family builds,
+- `0013` `video_output/apple`: fix a use-after-free in the Picture-in-Picture delegate on teardown
+- `0014` `contrib/ffmpeg`: keep FFmpeg's MLP decoder, demuxer and parser out of iOS-family builds,
   as earlier releases did (FFmpeg's TrueHD decoder needs the MLP parser, so it stays out too)
 
 The build runs in release mode (`compileAndBuildVLCKit.sh -r`), as upstream's own packaging does
