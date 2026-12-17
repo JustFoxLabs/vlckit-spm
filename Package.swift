@@ -2,10 +2,10 @@
 import PackageDescription
 
 // VLCKitSPM - Swift Package distribution of the VLCKit (libVLC) build used by the JustFox
-// apps (FoxIPTV). This is a MODIFIED build of VLCKit 4.0.0-a28; see README.md for the
+// apps (FoxIPTV). This is a MODIFIED build of VLCKit 4.0.0-b1; see README.md for the
 // LGPL notice and the corresponding modified source.
 //
-// fox.1 on the a28 base vends iOS + tvOS slices (device + simulator). It carries two libVLC
+// fox.1 on the b1 base vends iOS + tvOS slices (device + simulator). It carries two libVLC
 // patches on top of upstream's own series - a Picture-in-Picture delegate use-after-free fix, and
 // FFmpeg's MLP decoder kept out of iOS-family builds as in earlier releases - plus teardown guards
 // in the VLCKit Objective-C layer. It is built in release mode (compileAndBuildVLCKit.sh -r):
@@ -14,18 +14,19 @@ import PackageDescription
 //
 // Minimum OS is 15.0 for both platforms - verified with vtool: minos 15.0 on every slice.
 //
-// Rebased from the a24 base: upstream now covers the HTTP auth-struct initialisation, the
-// NS_SWIFT_NAME header fix and the per-SDK minimum deployment target, and the release-mode build
-// replaces the former -DNDEBUG patch.
+// The b1 base is VLCKit master 56354b86 ("Distribute 4.0.0-b1 via SPM"; upstream has no git tag for
+// b1). Its libVLC is pin cecd7211e plus upstream patches 0001-0012, which add the display-layer flush
+// after any failure (vlc!11022, the video staying black after resuming) and the SMB/m3u fixes
+// (vlc!10975, vlc!10976). Our patches are unchanged from a28-fox.1. Built with Xcode 27.3 (sdk 27.3).
 //
 // Modified source (LGPL-2.1-or-later):
-//   VLCKit: https://code.videolan.org/JustFox/VLCKit/-/tree/f6240707d13b80eb8b7a7b0c1fca3200c4efb381
-//   libVLC: https://code.videolan.org/JustFox/vlc/-/tree/a0cf299aebd1b232abb420432aa614498487bd51
+//   VLCKit: https://code.videolan.org/JustFox/VLCKit/-/tree/1db61fe5f5f69417c78cbdcd484aab15213e7dda
+//   libVLC: https://code.videolan.org/JustFox/vlc/-/tree/b3ea4f34047cab33cfe9cdafeff04f11e6891754
 
 let vlcBinary = Target.binaryTarget(
     name: "VLCKit",
-    url: "https://github.com/JustFoxLabs/vlckit-spm/releases/download/4.0.0-alpha.28-fox.1/VLCKit.xcframework.zip",
-    checksum: "8bb33def72b3b44694bf677862c1063f1b0e92914720a5a83b4e7cd09a838cc3"
+    url: "https://github.com/JustFoxLabs/vlckit-spm/releases/download/4.0.0-beta.1-fox.1/VLCKit.xcframework.zip",
+    checksum: "e6f574a0c2144a0e863c98657cd9b152fccdfd45fcab435d1aa62beb3b26fd3e"
 )
 
 let package = Package(
